@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: kelime-hazirlayici
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/durum
+    envVars:
+      - key: AZAMI_MB
+        value: "100"

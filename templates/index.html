@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelime · Kitap Hazırlayıcı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <div>
+   <h1>Kitabı bırak, <b>Kelime</b> paketi hazır</h1>
+   <p>PDF, EPUB ya da TXT kitabı yükle. Bölümleri, dipnotları, sayfa numaralarını, künyeyi ve OCR hatalarını kendisi bulup temizler. Türkçe kökler Zemberek tabanlı dil analiziyle bulunur. Sonucu önizleyip SD kart paketi olarak indirirsin.</p>
+   <div class="durum" id="durum"></div>
+  </div>
+  <form class="drop" id="drop">
+   <b>Kitap dosyasını sürükle</b>
+   <span class="mute">ya da</span>
+   <button type="button" class="pick" id="pick">Dosya seç</button>
+   <input type="file" id="file" accept=".pdf,.epub,.txt" hidden>
+   <small>PDF · EPUB · TXT. DRM'li kitaplar açılmaz.</small>
+   <div class="opts">
+    <label>Kitap adı (cihazda görünür)<input type="text" id="oBaslik" placeholder="Dosya adından alınır"></label>
+    <label>Dil<select id="oDil"><option value="oto">Otomatik</option><option value="tr">Türkçe</option><option value="en">İngilizce</option></select></label>
+    <label>Sayfa aralığı (PDF)<input type="text" id="oSayfa" placeholder="örn. 12-380, boş: hepsi" inputmode="numeric"></label>
+    <label class="chk"><input type="checkbox" id="oDipnot"> Dipnotları ve resim yazılarını tut</label>
+    <label class="chk"><input type="checkbox" id="oEk"> Kaynakça, Dizin, Notlar da okunsun</label>
+    <label class="chk"><input type="checkbox" id="oYerImi"> PDF yer imlerini kullanma</label>
+   </div>
+   <div class="prog" id="prog" hidden><span id="progT">Yükleniyor…</span><div class="bar"><i id="progB"></i></div></div>
+   <div class="err" id="err" role="alert" hidden></div>
+  </form>
+ </div>
+</header>
+
+<main class="band res" id="res" hidden>
+ <div class="wrap">
+  <div class="head">
+   <div><input class="ad" id="rBaslik" aria-label="Kitap adı"><small id="rKaynak"></small></div>
+   <button class="dl" id="dl">SD kart paketini indir (.zip)</button>
+  </div>
+  <div class="kpi" id="kpi"></div>
+  <small id="dlNot"></small>
+
+  <div class="grid2">
+   <section class="card">
+    <h3>Önizleme</h3>
+    <div class="dev"><div class="scr" id="scr">
+     <div class="ust"><span id="pB"></span><span id="pH">300 k/dk</span></div>
+     <span class="tk tk1"></span><span class="tk tk2"></span>
+     <div class="hd" id="pHd"></div>
+     <div class="wd" id="pW"><span class="l"></span><span class="o"></span><span class="r"></span></div>
+     <div class="par" id="pP" hidden></div>
+     <div class="alt"><span id="pK"></span><div class="bar"><i id="pBar"></i></div></div>
+    </div></div>
+    <div class="ctl">
+     <button class="main" id="pOy">Oynat</button><button id="pGr">Cümle başı</button>
+     <label>Hız <input type="range" id="pHiz" min="150" max="700" step="25" value="300"></label>
+     <select id="pSec" aria-label="Bölüm"></select>
+    </div>
+    <p><small>Boşluk: oynat/durdur · ←: cümle başı · ↑↓: hız. Durunca cümlenin tamamı görünür.</small></p>
+   </section>
+   <section class="card">
+    <h3>Bölümler</h3>
+    <p class="mute aciklama">Başlığa tıklayıp değiştirebilirsin. İşaretini kaldırdığın bölüm cihazda varsayılan olarak atlanır. Değişiklikler indirilen pakete yansır.</p>
+    <div class="chs" id="chs"></div>
+   </section>
+  </div>
+
+  <div class="grid2">
+   <section class="card"><h3>Ne bulundu</h3><ul class="notes" id="notes"></ul><div class="rm" id="rm"></div><div class="sus" id="sus"></div></section>
+   <section class="card"><h3>SD karta koyma</h3>
+    <p>İndirdiğin ZIP'i aç, içindeki klasörü SD kartın <b>kitaplar</b> klasörüne kopyala. Klasörde şunlar var:</p>
+    <ul class="notes"><li><b>kitap.json</b>: kitap adı ve bölüm listesi, cihazın menüsü bunu okur</li><li><b>bolumNN.txt</b>: her satırda bir kelime, süre katsayısı ve kök uzunluğu</li><li><b>rapor.txt</b>: bu sayfadaki raporun aynısı</li></ul>
+   </section>
+  </div>
+ </div>
+</main>
+
+<footer class="band foot"><div class="wrap"><small>Kelime Kitap Hazırlayıcı {{ surum }} · Kitaplar sunucuda 1 saat tutulur, sonra silinir.</small></div></footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
