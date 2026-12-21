@@ -42,7 +42,10 @@ jobs:
           mkdir -p poppler/libs
           cp "$(brew --prefix)/bin/pdftotext" poppler/
           chmod u+w poppler/pdftotext
-          dylibbundler -cd -of -b -x poppler/pdftotext -d poppler/libs -p @executable_path/libs/
+          # @rpath kütüphaneleri için arama yolu ver; stdin kapalı ki soru sorarsa beklemeden hata versin
+          dylibbundler -cd -of -b -x poppler/pdftotext -d poppler/libs -p @executable_path/libs/ \
+            -s "$(brew --prefix poppler)/lib" -s "$(brew --prefix)/lib" < /dev/null
+          ls poppler/libs
           # Homebrew'a bağlı kütüphane kalmamalı
           if otool -L poppler/pdftotext poppler/libs/*.dylib | grep -E "/opt/homebrew|/usr/local/(opt|Cellar)"; then
             echo "Homebrew'a bağımlılık kaldı"; exit 1
