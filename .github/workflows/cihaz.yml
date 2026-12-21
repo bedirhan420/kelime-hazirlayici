@@ -1,0 +1,37 @@
+name: Cihaz yazılımı
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "cihaz/**"
+      - ".github/workflows/cihaz.yml"
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('cihaz/platformio.ini') }}
+      - name: PlatformIO kur
+        run: pip install platformio
+      - name: Derle
+        run: pio run -d cihaz
+      - name: Boyut
+        run: |
+          ls -lh cihaz/.pio/build/kelime/firmware.bin
+          pio run -d cihaz -t size | tail -5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kelime-cihaz-firmware
+          path: |
+            cihaz/.pio/build/kelime/firmware.bin
+            cihaz/.pio/build/kelime/bootloader.bin
+            cihaz/.pio/build/kelime/partitions.bin
