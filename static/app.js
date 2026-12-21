@@ -101,10 +101,18 @@
   $("dl").onclick = async () => {
     if (!K) return;
     $("dl").disabled = true; $("dlNot").textContent = "Paket hazırlanıyor…";
+    const duzen = { ad: $("rBaslik").value, bolumler: K.bolumler.map(b => ({ baslik: b.baslik, atla: b.atla })) };
     try {
+      // Mac uygulamasında: Kaydet penceresi açılır, ZIP seçilen yere yazılır
+      if (window.pywebview && window.pywebview.api && window.pywebview.api.kaydet) {
+        const s = await window.pywebview.api.kaydet(K.id, duzen);
+        if (s && s.hata) throw new Error(s.hata);
+        $("dlNot").textContent = s && s.yol ? `Kaydedildi: ${s.yol}. Klasörü SD kartın kitaplar klasörüne kopyala.` : "Kaydetme iptal edildi.";
+        return;
+      }
       const r = await fetch(`/api/is/${K.id}/paket`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ad: $("rBaslik").value, bolumler: K.bolumler.map(b => ({ baslik: b.baslik, atla: b.atla })) })
+        body: JSON.stringify(duzen)
       });
       if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.hata || `Sunucu hatası (${r.status})`); }
       const blob = await r.blob();

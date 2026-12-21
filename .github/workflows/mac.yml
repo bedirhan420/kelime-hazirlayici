@@ -1,0 +1,81 @@
+name: Mac uygulaması
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "masaustu.py"
+      - "app.py"
+      - "hazirlayici/**"
+      - "static/**"
+      - "templates/**"
+      - "kelime.spec"
+      - "requirements-masaustu.txt"
+      - ".github/workflows/mac.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  derle:
+    runs-on: macos-14   # Apple Silicon (M1 ve sonrası)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Araçları kur
+        run: |
+          brew install poppler dylibbundler
+          python -m pip install --upgrade pip
+          pip install -r requirements-masaustu.txt pyinstaller
+
+      - name: Uygulamayı derle
+        run: pyinstaller --noconfirm kelime.spec
+
+      - name: Poppler'ı (pdftotext) uygulamanın içine göm
+        run: |
+          set -euo pipefail
+          mkdir -p poppler/libs
+          cp "$(brew --prefix)/bin/pdftotext" poppler/
+          chmod u+w poppler/pdftotext
+          dylibbundler -cd -of -b -x poppler/pdftotext -d poppler/libs -p @executable_path/libs/
+          # Homebrew'a bağlı kütüphane kalmamalı
+          if otool -L poppler/pdftotext poppler/libs/*.dylib | grep -E "/opt/homebrew|/usr/local/(opt|Cellar)"; then
+            echo "Homebrew'a bağımlılık kaldı"; exit 1
+          fi
+          for f in poppler/libs/*.dylib poppler/pdftotext; do codesign --force -s - "$f"; done
+          APP="dist/Kelime Hazirlayici.app"
+          cp -R poppler "$APP/Contents/Resources/poppler"
+          codesign --force --deep -s - "$APP"
+
+      - name: Paketin içini sına (Homebrew olmadan)
+        run: |
+          brew unlink poppler
+          env PATH=/usr/bin:/bin "dist/Kelime Hazirlayici.app/Contents/MacOS/Kelime Hazirlayici" --deneme
+
+      - name: DMG oluştur
+        run: |
+          mkdir dmg
+          cp -R "dist/Kelime Hazirlayici.app" dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "Kelime Hazirlayici" -srcfolder dmg -ov -format UDZO Kelime-Hazirlayici-mac.dmg
+          ls -lh Kelime-Hazirlayici-mac.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kelime-Hazirlayici-mac
+          path: Kelime-Hazirlayici-mac.dmg
+
+      - name: Sürüm sayfasına yükle (mac-son)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete mac-son --yes --cleanup-tag || true
+          gh release create mac-son Kelime-Hazirlayici-mac.dmg \
+            --target "${{ github.sha }}" \
+            --title "Kelime Hazırlayıcı · Mac (en son)" \
+            --notes "Apple Silicon (M1 ve sonrası) Mac için. DMG'yi aç, uygulamayı Applications klasörüne sürükle. İlk açılışta: Sistem Ayarları → Gizlilik ve Güvenlik → \"Yine de Aç\"."

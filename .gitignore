@@ -1,3 +1,8 @@
+*.dmg
+*.pyc
 .venv/
 __pycache__/
-*.pyc
+build/
+dist/
+dmg/
+poppler/

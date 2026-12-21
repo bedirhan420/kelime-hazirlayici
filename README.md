@@ -8,7 +8,22 @@ PDF, EPUB ya da TXT kitabı ESP32 hızlı okuma cihazının SD kart paketine çe
 - Türkçe kökleri **Zemberek tabanlı dil analiziyle** (zeyrek) bulur.
 - Sonucu tarayıcıda önizlersin, bölüm adlarını düzeltirsin, paketi ZIP olarak indirirsin.
 
-İstersen kendi bilgisayarında çalıştırırsın, istersen bir sunucuya koyup her yerden kullanırsın.
+İstersen Mac uygulaması olarak, istersen kendi bilgisayarında site olarak çalıştırırsın, istersen bir sunucuya koyup her yerden kullanırsın.
+
+---
+
+## 0. Mac uygulaması (en hızlısı)
+
+Kitaplar Mac'inin kendi işlemcisinde işlenir, internete hiçbir şey gönderilmez. Python ya da Poppler kurman gerekmez, hepsi uygulamanın içinde.
+
+1. Deponun **Releases** bölümünden `mac-son` sürümündeki `Kelime-Hazirlayici-mac.dmg` dosyasını indir.
+2. DMG'yi aç, **Kelime Hazirlayici** uygulamasını **Applications** klasörüne sürükle.
+3. İlk açılışta macOS "geliştirici doğrulanamadı" der, çünkü uygulama Apple'a ücretli olarak imzalatılmadı. **Sistem Ayarları → Gizlilik ve Güvenlik** sayfasının altındaki **Yine de Aç** düğmesine bas. Bu bir kere yapılır.
+   Terminal'i tercih edersen: `xattr -dr com.apple.quarantine "/Applications/Kelime Hazirlayici.app"`
+
+Uygulama Apple Silicon (M1 ve sonrası) Mac'ler içindir. Kod `main` dalına her gönderildiğinde GitHub uygulamayı yeniden derler (`.github/workflows/mac.yml`).
+
+Geliştirirken uygulamayı derlemeden açmak için: `pip install -r requirements-masaustu.txt && python masaustu.py`
 
 ---
 
@@ -109,6 +124,9 @@ Seçenekler: `--dil tr|en`, `--ekleri-dahil-et`, `--yer-imi-kullanma`, `--onizle
 ```
 kelime-hazirlayici/
 ├── app.py                  Flask web sunucusu ve API
+├── masaustu.py             Mac uygulaması: aynı arayüz kendi penceresinde
+├── kelime.spec             Mac uygulamasının PyInstaller ayarı
+├── .github/workflows/mac.yml  GitHub'da .dmg derleme
 ├── hazirlayici/
 │   ├── cekirdek.py         kitap çözümleme: PDF/EPUB/TXT, temizlik, kökler, paket
 │   ├── __init__.py

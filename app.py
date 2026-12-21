@@ -12,6 +12,7 @@ API
 """
 import io
 import os
+import sys
 import tempfile
 import threading
 import time
@@ -21,7 +22,9 @@ from flask import Flask, jsonify, render_template, request, send_file
 
 import hazirlayici as H
 
-app = Flask(__name__)
+# Mac uygulamasında (PyInstaller) şablonlar paketin içinden okunur
+KOK = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+app = Flask(__name__, root_path=KOK, template_folder="templates", static_folder="static")
 app.config["MAX_CONTENT_LENGTH"] = int(os.environ.get("AZAMI_MB", "200")) * 1024 * 1024
 
 IS_OMRU = 60 * 60            # hazırlanan kitap 1 saat bellekte tutulur
@@ -110,13 +113,13 @@ def bolum(is_id, n):
     return jsonify({"kayit": bl[n]["kayit"]})
 
 
-@app.post("/api/is/<is_id>/paket")
-def paket(is_id):
+def paket_olustur(is_id, duz):
+    """Düzenlenmiş başlık/atla bilgisiyle SD kart paketini kurar. (veri, dosya_adı) ya da None döner."""
     i = is_al(is_id)
     if not i:
-        return hata("Bu kitabın süresi doldu. Dosyayı yeniden yükle.", 404)
+        return None
     sonuc = dict(i["sonuc"])
-    duz = request.get_json(silent=True) or {}
+    duz = duz or {}
     if (duz.get("ad") or "").strip():
         sonuc["ad"] = duz["ad"].strip()[:120]
     degisiklik = duz.get("bolumler") or []
@@ -131,7 +134,15 @@ def paket(is_id):
                 b["atla"] = bool(d["atla"])
         bolumler.append(b)
     sonuc["bolumler"] = bolumler
-    veri, ad = H.zip_yap(sonuc)
+    return H.zip_yap(sonuc)
+
+
+@app.post("/api/is/<is_id>/paket")
+def paket(is_id):
+    p = paket_olustur(is_id, request.get_json(silent=True))
+    if not p:
+        return hata("Bu kitabın süresi doldu. Dosyayı yeniden yükle.", 404)
+    veri, ad = p
     return send_file(io.BytesIO(veri), mimetype="application/zip", as_attachment=True, download_name=ad)
 
 

@@ -64,8 +64,21 @@ def kok_motoru():
     return "zeyrek" if _zeyrek() else "basit"
 
 
+def pdftotext_yolu():
+    """Önce KELIME_PDFTOTEXT, sonra Mac uygulamasının içine gömülü Poppler, sonra PATH."""
+    yol = os.environ.get("KELIME_PDFTOTEXT")
+    if yol and os.path.isfile(yol):
+        return yol
+    if getattr(sys, "frozen", False):
+        icerik = os.path.dirname(os.path.dirname(os.path.abspath(sys.executable)))  # .app/Contents
+        for aday in (os.path.join(icerik, "Resources", "poppler", "pdftotext"),
+                     os.path.join(os.path.dirname(sys.executable), "poppler", "pdftotext")):
+            if os.path.isfile(aday):
+                return aday
+    return shutil.which("pdftotext")
+
 def poppler_var():
-    return shutil.which("pdftotext") is not None
+    return pdftotext_yolu() is not None
 
 # ════════════════════════════════════════════════════════════════════
 #  Genel yardımcılar
@@ -174,7 +187,7 @@ class _BboxOkuyucu(HTMLParser):
             self.kelime[1] += d
 
 def pdf_oku(yol, bas=None, son=None):
-    komut = ["pdftotext", "-bbox-layout"]
+    komut = [pdftotext_yolu() or "pdftotext", "-bbox-layout"]
     if bas: komut += ["-f", str(bas)]
     if son: komut += ["-l", str(son)]
     try:
