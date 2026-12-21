@@ -6,6 +6,7 @@
 TFT_eSPI tft;
 static TFT_eSprite sKelime(&tft);   // büyük font
 static TFT_eSprite sUzun(&tft);     // orta font: uzun kelimeler, başlıklar
+static TFT_eSprite sCokUzun(&tft);  // küçük font: orta fontla da sığmayan kelimeler
 static TFT_eSprite sCubuk(&tft);    // küçük font: üst/alt çubuk
 static TFT_eSprite sBaglam(&tft);   // küçük font: bağlam ve bildirim
 static TFT_eSprite sListe(&tft);    // orta font: menüler
@@ -67,6 +68,7 @@ void baslat() {
   ledcAttachPin(PIN_ARKA_ISIK, LEDC_KANAL);
   spriteKur(sKelime, EKRAN_G, KELIME_H, FONT_KELIME);
   spriteKur(sUzun, EKRAN_G, KELIME_H, FONT_ORTA);
+  spriteKur(sCokUzun, EKRAN_G, KELIME_H, FONT_KUCUK);
   spriteKur(sCubuk, EKRAN_G, ALT_Y, FONT_KUCUK);
   spriteKur(sBaglam, EKRAN_G, BAGLAM_H, FONT_KUCUK);
   spriteKur(sListe, EKRAN_G, EKRAN_Y - UST_Y, FONT_ORTA);
@@ -105,7 +107,8 @@ static void kelimeCiz(TFT_eSprite& s, const char* w, uint8_t kok, bool vurgu) {
   String once = String(w).substring(0, bOdak);
   String odakHarf = String(w).substring(bOdak, bOdakSon);
 
-  int gOnce = s.textWidth(once);
+  // textWidth son harfte ilerleme yerine çizim genişliğini sayar; ilerlemeleri toplamak için "|" ekleyip çıkar
+  int gOnce = s.textWidth(once + "|") - s.textWidth("|");
   int gOdak = s.textWidth(odakHarf);
   int gTum = s.textWidth(w);
   int x0 = ODAK_X - gOnce - gOdak / 2;
@@ -143,13 +146,10 @@ static void kelimeCiz(TFT_eSprite& s, const char* w, uint8_t kok, bool vurgu) {
 }
 
 void kelime(const char* w, uint8_t kok, bool kokVurgusu) {
-  if (sKelime.textWidth(w) <= EKRAN_G - 2 * KENAR) {
-    kelimeCiz(sKelime, w, kok, kokVurgusu);
-    sKelime.pushSprite(0, KELIME_Y0);
-  } else {
-    kelimeCiz(sUzun, w, kok, kokVurgusu);
-    sUzun.pushSprite(0, KELIME_Y0);
-  }
+  const int en = EKRAN_G - 2 * KENAR;
+  TFT_eSprite& s = sKelime.textWidth(w) <= en ? sKelime : sUzun.textWidth(w) <= en ? sUzun : sCokUzun;
+  kelimeCiz(s, w, kok, kokVurgusu);
+  s.pushSprite(0, KELIME_Y0);
 }
 
 void baslik(const char* b) {
@@ -216,6 +216,8 @@ void baglam(const Kitap& k, uint32_t i) {
   const int satirSayisi = BAGLAM_H / satirYuk;
 
   // cümlenin başından (en fazla 10 kelime geri) başlayıp satırlara sığdır
+  // TFT_eSPI tek başına " " genişliğini 0 ölçer; iki harf arasındaki boşluktan hesapla
+  const int bosluk1 = sBaglam.textWidth("a a") - sBaglam.textWidth("aa");
   uint32_t bas = k.cumleBasi(i);
   while (bas < i && (int)(i - bas) > 10) bas++;
   int x = 0, satir = 0;
@@ -225,7 +227,7 @@ void baglam(const Kitap& k, uint32_t i) {
     if (r.tur == TUR_BASLIK) continue;
     const char* w = k.yazi(j);
     int g = sBaglam.textWidth(w);
-    int bosluk = x ? sBaglam.textWidth(" ") : 0;
+    int bosluk = x ? bosluk1 : 0;
     if (x && x + bosluk + g > en) { x = 0; satir++; bosluk = 0; if (satir >= satirSayisi) break; }
     sBaglam.setTextColor(j == i ? R_VURGU : (j < i ? R_SOLUK : R_YAZI), R_ZEMIN);
     sBaglam.setCursor(KENAR + x + bosluk, satir * satirYuk + 2);
