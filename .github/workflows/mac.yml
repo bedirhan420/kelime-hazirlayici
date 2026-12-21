@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   derle:
-    runs-on: macos-14   # Apple Silicon (M1 ve sonrası)
+    runs-on: macos-15   # Apple Silicon (M1 ve sonrası)
     steps:
       - uses: actions/checkout@v4
 
