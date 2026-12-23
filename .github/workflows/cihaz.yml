@@ -23,11 +23,11 @@ jobs:
       - name: PlatformIO kur
         run: pip install platformio
       - name: Derle
-        run: pio run -d cihaz
+        run: pio run -d cihaz -e kelime -e merhaba
       - name: Boyut
         run: |
           ls -lh cihaz/.pio/build/kelime/firmware.bin
-          pio run -d cihaz -t size | tail -5
+          pio run -d cihaz -e kelime -t size | tail -5
       - uses: actions/upload-artifact@v4
         with:
           name: kelime-cihaz-firmware

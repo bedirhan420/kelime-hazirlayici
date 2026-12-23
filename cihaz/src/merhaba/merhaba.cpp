@@ -1,0 +1,106 @@
+// Merhaba Dünya · ilk deneme (SD kart gerekmez)
+//
+// Ekrana yazı yazar, encoder'ı ve butonları dener:
+//   encoder çevir  → sayı artar/azalır
+//   encoder bas    → yazının rengi değişir
+//   Geri/Alıntı/Menü butonları → ekranda basılı görünür
+//
+// Yüklemek için VS Code'un alt çubuğunda ortam olarak "merhaba"yı seç, sonra → (Upload).
+
+#include <Arduino.h>
+#include <TFT_eSPI.h>
+#include "../fontlar.h"   // Türkçe karakterli fontlar (ğ, ş, ı, İ)
+
+// Pinler (ekran pinleri platformio.ini içinde)
+const int ARKA_ISIK = 7;
+const int ENC_A = 4, ENC_B = 5, ENC_SW = 6;
+const int GERI = 15, ALINTI = 16, MENU = 17;
+
+TFT_eSPI tft;
+TFT_eSprite alt(&tft);   // ekranın değişen alt kısmı, titremesin diye önce burada çizilir
+
+volatile int sayac = 0;  // encoder sayacı (kesme içinde değişir)
+volatile uint8_t onceki = 0;
+
+// Encoder'ın iki ucu her değiştiğinde çağrılır; yönü durum tablosundan bulur
+void IRAM_ATTR encoderKesme() {
+  static const int8_t tablo[16] = {0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0};
+  uint8_t simdi = (digitalRead(ENC_A) << 1) | digitalRead(ENC_B);
+  sayac += tablo[(onceki << 2) | simdi];
+  onceki = simdi;
+}
+
+const uint16_t renkler[] = {TFT_WHITE, TFT_RED, TFT_GREEN, TFT_CYAN, TFT_YELLOW, TFT_MAGENTA};
+int renkNo = 0;
+
+void baslikCiz() {
+  tft.fillRect(0, 0, 320, 110, TFT_BLACK);
+  tft.setTextColor(renkler[renkNo], TFT_BLACK);
+  tft.setTextDatum(MC_DATUM);
+  tft.drawString("Merhaba Dünya!", 160, 55);
+}
+
+void dugmeKutusu(int x, const char* ad, bool basili) {
+  uint16_t zemin = basili ? TFT_RED : 0x2124;
+  alt.fillRoundRect(x, 70, 96, 34, 8, zemin);
+  alt.setTextColor(TFT_WHITE, zemin);
+  alt.drawString(ad, x + 48, 87);
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(ENC_A, INPUT_PULLUP);
+  pinMode(ENC_B, INPUT_PULLUP);
+  pinMode(ENC_SW, INPUT_PULLUP);
+  pinMode(GERI, INPUT_PULLUP);
+  pinMode(ALINTI, INPUT_PULLUP);
+  pinMode(MENU, INPUT_PULLUP);
+  onceki = (digitalRead(ENC_A) << 1) | digitalRead(ENC_B);
+  attachInterrupt(digitalPinToInterrupt(ENC_A), encoderKesme, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(ENC_B), encoderKesme, CHANGE);
+
+  tft.init();
+  tft.setRotation(1);                  // yatay: 320 × 240
+  tft.fillScreen(TFT_BLACK);
+  pinMode(ARKA_ISIK, OUTPUT);
+  digitalWrite(ARKA_ISIK, HIGH);       // arka ışığı aç
+
+  tft.loadFont(FONT_KELIME);           // büyük font
+  baslikCiz();
+
+  alt.createSprite(320, 130);
+  alt.loadFont(FONT_ORTA);
+  alt.setTextDatum(MC_DATUM);
+
+  Serial.println("Merhaba! Ekran açıldı.");
+}
+
+void loop() {
+  static bool encOnceki = false;
+  bool enc = digitalRead(ENC_SW) == LOW;          // butonlar basılıyken LOW okunur
+  bool geri = digitalRead(GERI) == LOW;
+  bool alinti = digitalRead(ALINTI) == LOW;
+  bool menu = digitalRead(MENU) == LOW;
+
+  if (enc && !encOnceki) {                        // encoder'a yeni basıldı
+    renkNo = (renkNo + 1) % 6;
+    baslikCiz();
+  }
+  encOnceki = enc;
+
+  noInterrupts();
+  int s = sayac;
+  interrupts();
+  int tik = s / 4;                                // EC11'de bir tık = 4 adım
+
+  alt.fillSprite(TFT_BLACK);
+  alt.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
+  alt.drawString(String("Encoder: ") + tik, 160, 22);
+  dugmeKutusu(8, "Geri", geri);
+  dugmeKutusu(112, "Alıntı", alinti);
+  dugmeKutusu(216, "Menü", menu);
+  alt.pushSprite(0, 110);
+
+  delay(20);
+}
