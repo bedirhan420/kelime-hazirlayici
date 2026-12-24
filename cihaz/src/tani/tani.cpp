@@ -73,7 +73,7 @@ void tara() {
   Serial.println("\nNot: Ekran pinleri boşta görünür, bu normal; ekranın bağlantısını bu tarama ölçemez.");
   Serial.println("================================================");
   Serial.println("Şimdi butonlara bas, encoder'ı çevir: değişen pinler aşağıda yazacak.");
-  Serial.println("Taramayı tekrarlamak için encoder'ın düğmesine 2 saniye basılı tut ya da RST'ye bas.\n");
+  Serial.println("Taramayı tekrarlamak için Monitor'de t yazıp Enter'a bas.\n");
 }
 
 int onceki[N];
@@ -99,9 +99,20 @@ void loop() {
       Serial.printf("%8lu ms  %s  →  %s\n", millis(), ad(i), v == LOW ? "BASILDI (GND'ye değdi)" : "bırakıldı");
     }
   }
-  // encoder düğmesi 2 sn basılı → yeniden tara
-  if (digitalRead(6) == LOW) { if (!basili) basili = millis(); else if (millis() - basili > 2000) { basili = 0; tara(); hepsiPullup(); } }
-  else basili = 0;
+  (void)basili;
+  // Monitor'de t + Enter → yeniden tara; ilk dakika boyunca 15 sn'de bir kendiliğinden tara
+  static int otomatik = 0;
+  static uint32_t sonTarama = 0;
+  bool yeniden = false;
+  while (Serial.available()) { char c = Serial.read(); if (c == 't' || c == 'T') yeniden = true; }
+  if (otomatik < 4 && millis() - sonTarama > 15000) { otomatik++; yeniden = true; }
+  if (yeniden) {
+    sonTarama = millis();
+    tara();
+    hepsiPullup();
+    delay(5);
+    for (int i = 0; i < N; i++) onceki[i] = digitalRead(PINLER[i].no);
+  }
 
   static uint32_t son = 0;
   if (millis() - son > 10000) { son = millis(); Serial.println("(bekliyorum: butonlara bas ya da encoder'ı çevir)"); }
