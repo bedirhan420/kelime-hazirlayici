@@ -23,11 +23,10 @@ Kitaplar [Kitap Hazırlayıcı](../README.md) ile hazırlanır; cihaz kelimeleri
 | | MOSI | 11 (ekranla ortak) |
 | | MISO | 13 |
 | | CS | 14 |
-| **Encoder** | CLK / A | 4 |
-| | DT / B | 5 |
-| | SW | 6 |
-| | + / VCC | 3V3 (modülde varsa) |
-| | GND | GND |
+| **Encoder** (ekran modülünde) | A | 4 |
+| | B | 5 |
+| | PUSH | 6 |
+| **K0 tuşu** (ekran modülünde, Menü ile aynı) | K0 | 18 |
 | **Butonlar** (bir bacak pine, çaprazdaki bacak GND'ye) | Geri | 15 |
 | | Alıntı | 16 |
 | | Menü | 17 |
@@ -61,7 +60,7 @@ Hazırlayıcıdan indirdiğin ZIP'i aç, içindeki klasörü kartın `kitaplar` 
 | **Encoder bas** | durdur | başlat | aç / değiştir |
 | **Geri** | cümle başına (uzun: paragraf başına) | aynı | — |
 | **Alıntı** | cümleyi `/alintilar.txt`'ye kaydet | aynı | — |
-| **Menü** | menüyü aç | menüyü aç | geri |
+| **Menü** ya da **K0** | menüyü aç | menüyü aç | geri |
 
 - İlerleme her kitabın klasöründeki `ilerleme.txt`'ye kaydedilir. Cihaz açılınca son kitaptan devam eder.
 - Durdurunca altta cümlenin geri kalanı görünür.

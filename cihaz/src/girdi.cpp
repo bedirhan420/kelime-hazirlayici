@@ -8,10 +8,10 @@
 #define ENCODER_ADIM 4
 #endif
 
-Dugme dEnc(PIN_ENC_SW), dGeri(PIN_GERI), dAlinti(PIN_ALINTI), dMenu(PIN_MENU);
+Dugme dEnc(PIN_ENC_SW), dGeri(PIN_GERI), dAlinti(PIN_ALINTI), dMenu(PIN_MENU), dK0(PIN_K0);
 
 void girdiBaslat() {
-  dEnc.baslat(); dGeri.baslat(); dAlinti.baslat(); dMenu.baslat();
+  dEnc.baslat(); dGeri.baslat(); dAlinti.baslat(); dMenu.baslat(); dK0.baslat();
   encoder::baslat();
 }
 

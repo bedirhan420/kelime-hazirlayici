@@ -10,6 +10,7 @@ constexpr int PIN_ENC_SW    = 6;    // encoder düğmesi
 constexpr int PIN_GERI      = 15;
 constexpr int PIN_ALINTI    = 16;
 constexpr int PIN_MENU      = 17;
+constexpr int PIN_K0        = 18;   // ekran modülündeki K0 tuşu: Menü ile aynı işi yapar
 
 // ── Ekran düzeni (yatay, 320 × 240) ──────────────────────────────────────────
 constexpr int EKRAN_G = 320;

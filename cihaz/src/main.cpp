@@ -55,6 +55,13 @@ static void kitaplikMenu();
 static void okumayaDon(bool baslat);
 static void taniAc();
 
+// Menü butonu ya da ekran modülündeki K0 tuşu
+static Olay menuOlay() {
+  Olay a = dMenu.oku(), b = dK0.oku();
+  return a != Olay::YOK ? a : b;
+}
+static bool menuBasili() { return dMenu.basili() || dK0.basili(); }
+
 // ── Yardımcılar ────────────────────────────────────────────────────────────
 static void ayarKaydet() {
   tercih.putInt("hiz", hiz);
@@ -231,7 +238,7 @@ static void okumaDongusu() {
     } else bildir("Alıntı yazılamadı");
   }
 
-  if (dMenu.oku() == Olay::KISA) { durdur(); anaMenu(); return; }
+  if (menuOlay() == Olay::KISA) { durdur(); anaMenu(); return; }
 
   // zamanlama
   uint32_t simdi = millis();
@@ -354,7 +361,7 @@ static void listeDongusu() {
     sec(liste.secili);
     return;
   }
-  if (dMenu.oku() == Olay::KISA) {
+  if (menuOlay() == Olay::KISA) {
     if (liste.duzenleniyor) { liste.duzenleniyor = false; ayarKaydet(); listeCiz(); return; }
     if (liste.geri) { std::function<void()> g = liste.geri; g(); }
   }
@@ -373,21 +380,21 @@ static String taniSd;
 static void taniAc() {
   mod = Mod::TANI;
   taniSd = sdBilgi();
-  ekran::tani(encoder::toplam(), dEnc.basili(), dGeri.basili(), dAlinti.basili(), dMenu.basili(), taniSd, true);
+  ekran::tani(encoder::toplam(), dEnc.basili(), dGeri.basili(), dAlinti.basili(), menuBasili(), taniSd, true);
 }
 
 static void taniDongusu() {
   static uint32_t son = 0;
   dEnc.oku(); dGeri.oku(); dAlinti.oku();
-  if (dMenu.oku() == Olay::UZUN) {
-    while (dMenu.basili()) { dMenu.oku(); delay(5); }   // bırakılmasını bekle
+  if (menuOlay() == Olay::UZUN) {
+    while (menuBasili()) { dMenu.oku(); dK0.oku(); delay(5); }   // bırakılmasını bekle
     encoder::adimAl();
     anaMenu();
     return;
   }
   if (millis() - son > 50) {
     son = millis();
-    ekran::tani(encoder::toplam(), dEnc.basili(), dGeri.basili(), dAlinti.basili(), dMenu.basili(), taniSd, false);
+    ekran::tani(encoder::toplam(), dEnc.basili(), dGeri.basili(), dAlinti.basili(), menuBasili(), taniSd, false);
   }
 }
 
@@ -424,7 +431,7 @@ void setup() {
   Serial.printf("Kelime başladı · PSRAM %u KB boş\n", ESP.getFreePsram() / 1024);
 
   delay(200);
-  if (dMenu.basili()) { taniAc(); return; }   // açılışta Menü basılıysa test ekranı
+  if (menuBasili()) { taniAc(); return; }   // açılışta Menü basılıysa test ekranı
   delay(500);
   acilisDene();
 }
@@ -437,7 +444,7 @@ void loop() {
     case Mod::HATA:
       encoder::adimAl();
       if (dEnc.oku() == Olay::KISA) { SD.end(); acilisDene(); }
-      if (dMenu.oku() == Olay::KISA) taniAc();
+      if (menuOlay() == Olay::KISA) taniAc();
       dGeri.oku(); dAlinti.oku();
       break;
     case Mod::ACILIS: break;

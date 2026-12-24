@@ -24,5 +24,5 @@ int32_t adimAl();             // son çağrıdan beri dönülen tık sayısı (+
 int32_t toplam();             // tanı ekranı için
 }
 
-extern Dugme dEnc, dGeri, dAlinti, dMenu;
+extern Dugme dEnc, dGeri, dAlinti, dMenu, dK0;
 void girdiBaslat();

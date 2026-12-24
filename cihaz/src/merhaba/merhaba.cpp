@@ -3,7 +3,7 @@
 // Ekrana yazı yazar, encoder'ı ve butonları dener:
 //   encoder çevir  → sayı artar/azalır
 //   encoder bas    → yazının rengi değişir
-//   Geri/Alıntı/Menü butonları → ekranda basılı görünür
+//   Geri/Alıntı/Menü butonları ve ekran modülündeki K0 tuşu → ekranda basılı görünür
 //
 // Yüklemek için VS Code'un alt çubuğunda ortam olarak "merhaba"yı seç, sonra → (Upload).
 
@@ -14,7 +14,7 @@
 // Pinler (ekran pinleri platformio.ini içinde)
 const int ARKA_ISIK = 7;
 const int ENC_A = 4, ENC_B = 5, ENC_SW = 6;
-const int GERI = 15, ALINTI = 16, MENU = 17;
+const int GERI = 15, ALINTI = 16, MENU = 17, K0 = 18;
 
 TFT_eSPI tft;
 TFT_eSprite alt(&tft);   // ekranın değişen alt kısmı, titremesin diye önce burada çizilir
@@ -42,9 +42,9 @@ void baslikCiz() {
 
 void dugmeKutusu(int x, const char* ad, bool basili) {
   uint16_t zemin = basili ? TFT_RED : 0x2124;
-  alt.fillRoundRect(x, 70, 96, 34, 8, zemin);
+  alt.fillRoundRect(x, 70, 74, 34, 8, zemin);
   alt.setTextColor(TFT_WHITE, zemin);
-  alt.drawString(ad, x + 48, 87);
+  alt.drawString(ad, x + 37, 87);
 }
 
 void setup() {
@@ -56,6 +56,7 @@ void setup() {
   pinMode(GERI, INPUT_PULLUP);
   pinMode(ALINTI, INPUT_PULLUP);
   pinMode(MENU, INPUT_PULLUP);
+  pinMode(K0, INPUT_PULLUP);
   onceki = (digitalRead(ENC_A) << 1) | digitalRead(ENC_B);
   attachInterrupt(digitalPinToInterrupt(ENC_A), encoderKesme, CHANGE);
   attachInterrupt(digitalPinToInterrupt(ENC_B), encoderKesme, CHANGE);
@@ -82,6 +83,7 @@ void loop() {
   bool geri = digitalRead(GERI) == LOW;
   bool alinti = digitalRead(ALINTI) == LOW;
   bool menu = digitalRead(MENU) == LOW;
+  bool k0 = digitalRead(K0) == LOW;
 
   if (enc && !encOnceki) {                        // encoder'a yeni basıldı
     renkNo = (renkNo + 1) % 6;
@@ -97,9 +99,10 @@ void loop() {
   alt.fillSprite(TFT_BLACK);
   alt.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
   alt.drawString(String("Encoder: ") + tik, 160, 22);
-  dugmeKutusu(8, "Geri", geri);
-  dugmeKutusu(112, "Alıntı", alinti);
-  dugmeKutusu(216, "Menü", menu);
+  dugmeKutusu(4, "Geri", geri);
+  dugmeKutusu(82, "Alıntı", alinti);
+  dugmeKutusu(160, "Menü", menu);
+  dugmeKutusu(238, "K0", k0);
   alt.pushSprite(0, 110);
 
   delay(20);
