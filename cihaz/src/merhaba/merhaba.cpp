@@ -9,12 +9,20 @@
 
 #include <Arduino.h>
 #include <TFT_eSPI.h>
+#include <esp_system.h>
 #include "../fontlar.h"   // Türkçe karakterli fontlar (ğ, ş, ı, İ)
 
 // Pinler (ekran pinleri platformio.ini içinde)
 const int ARKA_ISIK = 7;
 const int ENC_A = 4, ENC_B = 5, ENC_SW = 6;
 const int GERI = 15, ALINTI = 16, MENU = 17, K0 = 18;
+
+// Kartın üstündeki renkli LED (klonlarda çoğunlukla 48, bazı kartlarda 38). Durumu gösterir:
+//   mavi = ekran başlatılıyor · yeşil yanıp sönme = program çalışıyor
+void isik(uint8_t r, uint8_t g, uint8_t b) {
+  neopixelWrite(48, r, g, b);
+  neopixelWrite(38, r, g, b);
+}
 
 TFT_eSPI tft;
 TFT_eSprite alt(&tft);   // ekranın değişen alt kısmı, titremesin diye önce burada çizilir
@@ -49,6 +57,13 @@ void dugmeKutusu(int x, const char* ad, bool basili) {
 
 void setup() {
   Serial.begin(115200);
+  isik(0, 0, 40);                                 // mavi: açılıyor
+  uint32_t t0 = millis();
+  while (!Serial && millis() - t0 < 4000) delay(10);   // Serial Monitor'ün bağlanmasını bekle
+  Serial.println();
+  Serial.println("=== Merhaba programı başladı ===");
+  Serial.printf("Yeniden başlama sebebi: %d (1 = güç, 3 = RST/yazılım, 4-7 = çökme)\n", (int)esp_reset_reason());
+  Serial.printf("PSRAM: %s, %u KB\n", psramFound() ? "var" : "YOK", ESP.getPsramSize() / 1024);
 
   pinMode(ENC_A, INPUT_PULLUP);
   pinMode(ENC_B, INPUT_PULLUP);
@@ -61,7 +76,9 @@ void setup() {
   attachInterrupt(digitalPinToInterrupt(ENC_A), encoderKesme, CHANGE);
   attachInterrupt(digitalPinToInterrupt(ENC_B), encoderKesme, CHANGE);
 
+  Serial.println("Ekran başlatılıyor (tft.init)...");
   tft.init();
+  Serial.println("Ekran başlatıldı.");
   tft.setRotation(1);                  // yatay: 320 × 240
   tft.fillScreen(TFT_BLACK);
   pinMode(ARKA_ISIK, OUTPUT);
@@ -105,5 +122,14 @@ void loop() {
   dugmeKutusu(238, "K0", k0);
   alt.pushSprite(0, 110);
 
+  static uint32_t son = 0;
+  static bool yak = false;
+  if (millis() - son > 1000) {                    // saniyede bir durum satırı ve yeşil yanıp sönme
+    son = millis();
+    yak = !yak;
+    isik(0, yak ? 30 : 0, 0);
+    Serial.printf("çalışıyor · encoder %d · Geri %d Alıntı %d Menü %d K0 %d · encoder düğmesi %d\n",
+                  tik, geri, alinti, menu, k0, enc);
+  }
   delay(20);
 }
