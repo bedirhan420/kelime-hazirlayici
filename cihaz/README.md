@@ -9,7 +9,7 @@ Kitaplar [Kitap Hazırlayıcı](../README.md) ile hazırlanır; cihaz kelimeleri
 
 | Parça | Parça pini | ESP32-S3 |
 |---|---|---|
-| **Ekran** | VCC | 3V3 |
+| **Ekran** | VCC | **5V** (modülde regülatör var; 3V3 ile ekran açılmıyor) |
 | | GND | GND |
 | | SCL / SCK | 12 |
 | | SDA / MOSI | 11 |
