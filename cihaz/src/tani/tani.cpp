@@ -55,7 +55,7 @@ void tara() {
   var = false;
   hepsiPullup();
   for (int i = 0; i < N; i++) {
-    if (durum[i] != BOSTA) continue;
+    // taramada 3V3 ya da GND görünen pinleri de izle (modülün kendi dirençleri yukarı çekiyor olabilir)
     pinMode(PINLER[i].no, OUTPUT);
     digitalWrite(PINLER[i].no, LOW);
     delay(2);
@@ -92,7 +92,7 @@ void setup() {
 void loop() {
   static uint32_t basili = 0;
   for (int i = 0; i < N; i++) {
-    if (durum[i] != BOSTA) continue;
+    // taramada 3V3 ya da GND görünen pinleri de izle (modülün kendi dirençleri yukarı çekiyor olabilir)
     int v = digitalRead(PINLER[i].no);
     if (v != onceki[i]) {
       onceki[i] = v;
