@@ -11,7 +11,7 @@
 
 #include <Arduino.h>
 
-const int SCL_ = 12, SDA_ = 11, CS_ = 10, DC_ = 9, RES_ = 8, BLK_ = 7;
+int SCL_ = 12, SDA_ = 11, CS_ = 10, DC_ = 9, RES_ = 8, BLK_ = 7;
 static bool mod3 = false;   // false: SPI mod 0 (saat boşta LOW), true: mod 3 (saat boşta HIGH)
 
 inline void bayt(uint8_t b) {
@@ -89,48 +89,32 @@ void setup() {
   Serial.println("\n=== Ekran testi (kütüphanesiz) ===");
 }
 
+// Kablolar karışmış olabilir diye pinleri farklı eşleşmelerle dener
+struct Esleme { int scl, sda, dc, cs; const char* ad; };
+const Esleme ESLEMELER[] = {
+  {12, 11, 9, 10, "normal"},
+  {11, 12, 9, 10, "SCL ile SDA yer değiştirmiş"},
+  {12, 11, 10, 9, "DC ile CS yer değiştirmiş"},
+  {11, 12, 10, 9, "SCL-SDA ve DC-CS ikisi de yer değiştirmiş"},
+};
+
 void loop() {
-  mod3 = false;
-  Serial.println("\n[A] Sadece komutlar (veri yok):");
-  sifirla();
-  komut(0x11); delay(120);
-  komut(0x29); delay(300);
-  for (int i = 0; i < 3; i++) {
-    Serial.println("    ekran BEYAZ/AÇIK olmalı (ters çevirme açık)");
-    komut(0x21); delay(1200);
-    Serial.println("    ekran SİYAH/KOYU olmalı (ters çevirme kapalı)");
-    komut(0x20); delay(1200);
+  for (int n = 0; n < 4; n++) {
+    const Esleme& e = ESLEMELER[n];
+    SCL_ = e.scl; SDA_ = e.sda; DC_ = e.dc; CS_ = e.cs;
+    for (int p : {SCL_, SDA_, CS_, DC_}) pinMode(p, OUTPUT);
+    digitalWrite(CS_, HIGH);
+    mod3 = false;
+    Serial.printf("\n======== DENEME %d: %s (SCL=%d SDA=%d DC=%d CS=%d) ========\n", n + 1, e.ad, SCL_, SDA_, DC_, CS_);
+    Serial.println("  Sadece komutlar: ekran beyaz/siyah YANIP SÖNMELİ");
+    sifirla();
+    komut(0x11); delay(120);
+    komut(0x29); delay(200);
+    for (int i = 0; i < 3; i++) { komut(0x21); delay(700); komut(0x20); delay(700); }
+    Serial.println("  Renkler:");
+    st7789Ac();
+    doldur(0xF800, "KIRMIZI");
+    doldur(0x07E0, "YEŞİL");
+    doldur(0x001F, "MAVİ");
   }
-
-  Serial.println("\n[B] Ekran kimliği okunuyor:");
-  uint32_t id = kimlikOku();
-  Serial.printf("    kimlik: %02X %02X %02X", (unsigned)(id >> 16) & 0xFF, (unsigned)(id >> 8) & 0xFF, (unsigned)id & 0xFF);
-  if (id == 0xFFFFFF || id == 0) Serial.println("  (cevap yok: SDA okuma desteklenmiyor olabilir ya da hat kopuk)");
-  else Serial.println("  (ekran cevap verdi)");
-
-  Serial.println("\n[C1] ST7789, SPI mod 0:");
-  mod3 = false;
-  st7789Ac();
-  doldur(0xF800, "KIRMIZI");
-  doldur(0x07E0, "YEŞİL");
-  doldur(0x001F, "MAVİ");
-
-  Serial.println("\n[C2] ST7789, SPI mod 3:");
-  mod3 = true;
-  st7789Ac();
-  doldur(0xF800, "KIRMIZI");
-  doldur(0x07E0, "YEŞİL");
-  doldur(0x001F, "MAVİ");
-
-  Serial.println("\n[D] ILI9341:");
-  mod3 = false;
-  sifirla();
-  komut(0x01); delay(150);
-  komut(0x11); delay(120);
-  komut(0x3A); veri(0x55);
-  komut(0x36); veri(0x48);
-  komut(0x29); delay(50);
-  doldur(0xF800, "KIRMIZI");
-  doldur(0x07E0, "YEŞİL");
-  doldur(0x001F, "MAVİ");
 }
