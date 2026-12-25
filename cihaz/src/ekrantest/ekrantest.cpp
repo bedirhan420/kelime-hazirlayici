@@ -73,7 +73,7 @@ void st7789Ac() {
   komut(0x11); delay(120);   // uykudan çık
   komut(0x3A); veri(0x55);   // 16 bit renk
   komut(0x36); veri(0x00);   // yön
-  komut(0x21);               // renkleri ters çevir (IPS)
+  komut(0x20);               // renkleri ters çevirme (bu panelde gerekmiyor)
   komut(0x13);
   komut(0x29); delay(50);    // ekranı aç
 }
