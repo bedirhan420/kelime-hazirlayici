@@ -8,7 +8,7 @@
 //
 // Klavye (monitörde tuşa basman yeterli, Enter gerekmez):
 //   d sonraki kelime   a önceki kelime   s önceki cümle    w oynat/durdur
-//   k diğer kitap      b sonraki bölüm   v önceki bölüm    + / - hız
+//   k diğer kitap      b sonraki bölüm   v önceki bölüm    r bölümün başı   + / - hız
 //   q alıntı kaydet    l kitap listesi   i bilgi           h yardım
 
 #include <Arduino.h>
@@ -33,7 +33,7 @@ static void yardim() {
   Serial.println("Butonlar:  Geri = önceki kelime (uzun: önceki cümle)");
   Serial.println("           Alıntı = sonraki kelime (uzun: alıntı kaydet)");
   Serial.println("           Menü = oynat/durdur (uzun: diğer kitap)");
-  Serial.println("Klavye:    d/a kelime  s cümle  w oynat  k kitap  b/v bölüm  +/- hız  q alıntı  l liste  i bilgi");
+  Serial.println("Klavye:    d/a kelime  s cümle  w oynat  k kitap  b/v bölüm  r bölüm başı  +/- hız  q alıntı  l liste  i bilgi");
   Serial.println();
 }
 
@@ -228,6 +228,7 @@ void loop() {
       case 'k': kitapAc(secili + 1); break;
       case 'b': bolumAtla(+1); break;
       case 'v': bolumAtla(-1); break;
+      case 'r': bolumAtla(0); break;
       case '+': hizDegis(+HIZ_ADIM * 5); break;
       case '-': hizDegis(-HIZ_ADIM * 5); break;
       case 'q': alintiKaydet(); break;
