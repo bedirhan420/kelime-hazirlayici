@@ -348,6 +348,11 @@ static void anaMenu() {
 
 static void listeDongusu() {
   int32_t d = encoder::adimAl();
+  // butonlarla da gezinilebilsin: Geri = yukarı, Alıntı = aşağı, Alıntı uzun = seç
+  Olay g = dGeri.oku(), a = dAlinti.oku();
+  if (g == Olay::KISA) d -= 1;
+  if (a == Olay::KISA) d += 1;
+  bool butonlaSec = (a == Olay::UZUN);
   if (d) {
     if (liste.duzenleniyor && liste.ayarla) liste.ayarla(liste.secili, d);
     else {
@@ -356,16 +361,15 @@ static void listeDongusu() {
     }
     listeCiz();
   }
-  if (dEnc.oku() == Olay::KISA && liste.sec) {
+  if ((dEnc.oku() == Olay::KISA || butonlaSec) && liste.sec) {
     std::function<void(int)> sec = liste.sec;   // sec yeni bir liste açabilir
     sec(liste.secili);
     return;
   }
   if (menuOlay() == Olay::KISA) {
     if (liste.duzenleniyor) { liste.duzenleniyor = false; ayarKaydet(); listeCiz(); return; }
-    if (liste.geri) { std::function<void()> g = liste.geri; g(); }
+    if (liste.geri) { std::function<void()> gr = liste.geri; gr(); }
   }
-  dGeri.oku(); dAlinti.oku();
   if (bildirimBitis && (int32_t)(millis() - bildirimBitis) >= 0) { bildirimBitis = 0; listeCiz(); }
 }
 
