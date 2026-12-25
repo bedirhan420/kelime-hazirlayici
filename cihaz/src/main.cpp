@@ -399,8 +399,21 @@ static void taniDongusu() {
 }
 
 // ── Açılış ─────────────────────────────────────────────────────────────────
+// Kart beslemesi zayıfsa (ör. modül 3V3'ten besleniyorsa) yüksek hız tutmayabilir: yavaşlayarak dene
 static bool sdBaslat() {
-  return SD.begin(PIN_SD_CS, tft.getSPIinstance(), 20000000);
+  const uint32_t hizlar[] = {20000000, 10000000, 4000000, 1000000};
+  for (int tur = 0; tur < 2; tur++) {
+    for (uint32_t f : hizlar) {
+      if (SD.begin(PIN_SD_CS, tft.getSPIinstance(), f)) {
+        Serial.printf("SD kart açıldı @ %lu MHz\n", (unsigned long)(f / 1000000));
+        return true;
+      }
+      SD.end();
+      delay(100);
+    }
+  }
+  Serial.println("SD kart açılamadı");
+  return false;
 }
 
 static void acilisDene() {
