@@ -23,7 +23,7 @@ jobs:
       - name: PlatformIO kur
         run: pip install platformio
       - name: Derle
-        run: pio run -d cihaz -e kelime -e merhaba -e tani -e ekrantest
+        run: pio run -d cihaz -e kelime -e merhaba -e tani -e ekrantest -e sdtest
       - name: Boyut
         run: |
           ls -lh cihaz/.pio/build/kelime/firmware.bin
